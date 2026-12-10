@@ -4,6 +4,7 @@
 #include "NumericalDifferentiation.hpp"
 #include "InterpolationData.hpp"
 #include "PowerMethod.hpp"
+#include "JacobiMethod.hpp"
 #include "TrapezoidalRule.hpp"
 #include <string>
 
@@ -30,6 +31,7 @@ public:
     void generateSimpsons13ErrorGraph(const Simpsons13Result &result) const;
     void generateSimpsons38ErrorGraph(const Simpsons38Result &result) const;
     void generatePowerMethodGraph(const PowerMethodResult &result) const;
+    void generateJacobiMethodGraph(const JacobiMethodResult &result) const;
 
 private:
     // Creates the directory for output artifacts if it does not already exist.

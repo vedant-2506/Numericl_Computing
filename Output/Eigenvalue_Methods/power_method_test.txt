@@ -1,0 +1,2 @@
+Method: 29 Power Method
+PASS 29 Power Method | expected: dominant eigenvalue of diag(4,2,1) is 4 | actual: 4.000000 | absolute error: 0.000000 | tolerance: 0.000001

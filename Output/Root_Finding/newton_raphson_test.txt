@@ -1,0 +1,2 @@
+Method: 2 Newton-Raphson
+PASS 2 Newton-Raphson | expected: positive root sqrt(3/4) | actual: 0.866025 | absolute error: 0.000000 | tolerance: 0.000200

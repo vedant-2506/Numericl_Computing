@@ -1,0 +1,2 @@
+Method: 15 Gauss-Jacobi
+PASS 15 Gauss-Jacobi | expected: Ax=b residual for x=[1,2,-1] | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000

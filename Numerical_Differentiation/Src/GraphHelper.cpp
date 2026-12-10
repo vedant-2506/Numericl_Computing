@@ -175,6 +175,52 @@ void GraphHelper::generatePowerMethodGraph(const PowerMethodResult &result) cons
     cout << "[OUTPUT] Graph -> " << result.graphFile << endl;
 }
 
+void GraphHelper::generateJacobiMethodGraph(const JacobiMethodResult &result) const
+{
+    ensureDirectory("Graphs");
+    const string stem = fs::path(result.inputFile).stem().string();
+    const string dataFile = "Output/Jacobi_Method_" + stem + ".dat";
+    const string scriptFile = "Output/Jacobi_Method_" + stem + ".gnu";
+    ofstream data(dataFile);
+    ofstream script(scriptFile);
+    if (!data || !script)
+        throw runtime_error("Cannot create Jacobi Method graph files.");
+
+    data << scientific << setprecision(12);
+    for (const JacobiIteration &sample : result.iterations)
+    {
+        data << sample.iteration;
+        for (double estimate : sample.eigenvalueEstimates)
+            data << ' ' << estimate;
+        data << '\n';
+    }
+    script << "set terminal pngcairo size 1000,650 enhanced font 'Helvetica,13'\n"
+           << "set output '" << result.graphFile << "'\n"
+           << "set title 'Jacobi Method - Eigenvalue Convergence' font 'Helvetica,15'\n"
+           << "set xlabel 'Iteration'\n"
+           << "set ylabel 'Estimated Eigenvalue'\n"
+           << "set grid\n"
+           << "set key outside\n"
+           << "plot ";
+    for (size_t index = 0; index < result.matrixDimension; ++index)
+    {
+        if (index != 0)
+            script << ", ";
+        script << "'" << dataFile << "' using 1:" << index + 2
+               << " with linespoints pt " << index + 7 << " ps 1.0 lw 2 title 'Eigenvalue "
+               << index + 1 << "'";
+    }
+    script << '\n';
+    data.close();
+    script.close();
+
+    const int status = system(("gnuplot \"" + scriptFile + "\"").c_str());
+    fs::remove(scriptFile);
+    if (status != 0 || !fs::exists(result.graphFile))
+        throw runtime_error("gnuplot failed for " + result.graphFile);
+    cout << "[OUTPUT] Graph -> " << result.graphFile << endl;
+}
+
 void GraphHelper::writeInterpolationData(const InterpolationResult &result,
                                          const string &curveFile,
                                          const string &pointsFile,

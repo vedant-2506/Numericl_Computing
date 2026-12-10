@@ -1,0 +1,2 @@
+Method: 26 Trapezoidal Rule
+PASS 26 Trapezoidal Rule | expected: composite n=8 integral of x^2 is 0.3359375 | actual: 0.335938 | absolute error: 0.000000 | tolerance: 0.000000

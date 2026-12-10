@@ -1,0 +1,2 @@
+Method: 3 Fixed Point
+PASS 3 Fixed Point | expected: positive fixed point sqrt(3/4) | actual: 0.866001 | absolute error: 0.000024 | tolerance: 0.000200

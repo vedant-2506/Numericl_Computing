@@ -7,6 +7,7 @@
 
 #include "Include/GraphHelper.hpp"
 #include "Include/PowerMethod.hpp"
+#include "Include/JacobiMethod.hpp"
 #include "Include/LagrangeInterpolation.hpp"
 #include "Include/NewtonInterpolation.hpp"
 #include "Include/RichardsonExtrapolation.hpp"
@@ -128,7 +129,8 @@ int main() {
     cout << "8. Simpson's 1/3 Rule\n";
     cout << "9. Simpson's 3/8 Rule\n";
     cout << "10. Power Method\n";
-    cout << "11. Exit\n\n";
+    cout << "11. Jacobi Method\n";
+    cout << "12. Exit\n\n";
     cout << "Enter your choice: " << flush;
 
     if (!(cin >> choice)) {
@@ -196,6 +198,19 @@ int main() {
         return 0;
       }
       case 11:
+      {
+        cout << "Enter matrix filename (.txt, stored in Input/): " << flush;
+        string matrixFilename;
+        cin >> matrixFilename;
+        JacobiMethod jacobiMethod;
+        const JacobiMethodResult jacobiResult = jacobiMethod.process(matrixFilename);
+        jacobiMethod.writeResultsToFile(jacobiResult);
+        cout << "[OUTPUT] Results -> " << jacobiResult.outputFile << endl;
+        graphHelper.generateJacobiMethodGraph(jacobiResult);
+        cout << "[SUMMARY] " << jacobiResult.status << endl;
+        return 0;
+      }
+      case 12:
       cout << "Exit." << endl;
       return 0;
     default:

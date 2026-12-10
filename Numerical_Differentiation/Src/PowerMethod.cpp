@@ -12,11 +12,28 @@
 using namespace std;
 namespace fs = std::filesystem;
 
+namespace
+{
+fs::path resolveInputPath(const string &matrixFilename)
+{
+    fs::path relativePath(matrixFilename);
+    if (relativePath.is_absolute() || relativePath.has_root_name())
+        throw invalid_argument("Provide a matrix path relative to Input/.");
+    for (const fs::path &component : relativePath)
+        if (component == "..")
+            throw invalid_argument("Matrix input path must not escape Input/.");
+
+    if (relativePath.begin() != relativePath.end() && *relativePath.begin() == "Input")
+        relativePath = relativePath.lexically_relative("Input");
+    return fs::path("Input") / relativePath;
+}
+}
+
 PowerMethod::PowerMethod() : NumericalDifferentiation() {}
 
 PowerMethod::Matrix PowerMethod::readMatrix(const string &matrixFilename) const
 {
-    const fs::path inputPath = fs::path("Input") / matrixFilename;
+    const fs::path inputPath = resolveInputPath(matrixFilename);
     ifstream input(inputPath);
     if (!input)
         throw runtime_error("Cannot open matrix file: " + inputPath.string());
@@ -101,7 +118,10 @@ double PowerMethod::euclideanNorm(const vector<double> &vector) const
 
 string PowerMethod::outputStem(const string &matrixFilename) const
 {
-    const string stem = fs::path(matrixFilename).stem().string();
+    const fs::path filenamePath(matrixFilename);
+    if (filenamePath.extension() != ".txt")
+        throw invalid_argument("Matrix input files must use the .txt extension.");
+    const string stem = filenamePath.stem().string();
     if (stem.empty())
         throw invalid_argument("Matrix filename must have a valid .txt stem.");
     return stem;
@@ -116,8 +136,11 @@ PowerMethodResult PowerMethod::process(const string &matrixFilename,
     if (maxIterations == 0)
         throw invalid_argument("Power Method maximum iterations must be greater than zero.");
     const fs::path filenamePath(matrixFilename);
-    if (filenamePath.is_absolute() || filenamePath.has_parent_path())
-        throw invalid_argument("Provide a matrix filename located directly in the Input directory.");
+    if (filenamePath.is_absolute() || filenamePath.has_root_name())
+        throw invalid_argument("Provide a matrix path relative to Input/.");
+    for (const fs::path &component : filenamePath)
+        if (component == "..")
+            throw invalid_argument("Matrix input path must not escape Input/.");
     if (filenamePath.extension() != ".txt")
         throw invalid_argument("Matrix input files must use the .txt extension.");
 
