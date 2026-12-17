@@ -1,4 +1,0 @@
-Gauss-Jacobi converged in 24 iterations (error = 3.63349e-11)
-x1 = 1.00000 ≈ 1
-x2 = 2.00000 ≈ 2
-x3 = -1.00000 ≈ -1

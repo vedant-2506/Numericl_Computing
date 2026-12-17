@@ -1,2 +1,0 @@
-Method: 9 Determinant
-PASS 9 Determinant | expected: det(A)=1 | actual: 1.000000 | absolute error: 0.000000 | tolerance: 0.000000

@@ -1,164 +1,413 @@
-# Numerical Computing Library (NC)
+<h1 align="center">ISSC_NC — Numerical Computing Library</h1>
 
-A modular C++17 numerical-methods project that consolidates the existing Complex, Matrix, Root Finding, and Numerical Differentiation modules behind a small `NC` composition facade. Existing module APIs and standalone programs remain in their original locations.
+<p align="center">
+  A friendly C++ toolbox for solving equations, matrices, derivatives, integrals, and more.
+</p>
 
-## Objectives and Features
+<p align="center">
+  <img src="https://img.shields.io/badge/C%2B%2B-17-blue" alt="C++17">
+  <img src="https://img.shields.io/badge/build-make%20%7C%20g%2B%2B-brightgreen" alt="Build">
+  <img src="https://img.shields.io/badge/libraries-static%20%2B%20shared-lightgrey" alt="Libraries">
+</p>
 
-- Reuse existing method implementations through a root `NC` facade.
-- Build `libNC_lib.a` and `NC_lib.so` from the module sources.
-- Provide a single 31-choice command-line menu.
-- Preserve the module programs, inputs, and prior outputs.
-- Exercise all 31 methods through static and shared linking.
-- Save test results under `Output/Test_Reports/` and method summaries under `Output/` subfolders.
-- Generate method-relevant PNGs under `Graph/` using Matplotlib, based on values exported by the C++ methods.
+---
 
-## Project Structure
+##  What is it?
 
-```text
-Numericl_Computing/
-├── Complex/                         # Complex arithmetic and legacy demo
-├── RootFinding/                     # Bisection, Newton-Raphson, fixed point
-├── Matrix/                           # Matrix, linear algebra, fitting, legacy UI
-├── Numerical_Differentiation/        # Differentiation, interpolation, quadrature, eigen methods
-├── Lab-test/                         # Separate weather-data Lagrange application
-├── Include/NC.hpp                    # Unified composition facade
-├── Src/NC.cpp                        # Facade implementations
-├── Input/                            # Staged root-level test fixtures
-├── Output/                           # Numerical outputs, graph data, test reports
-├── Graph/                            # Root-level Matplotlib PNGs
-├── Tests/                            # Focused Givens, eigenvalue, and method tests
-├── Scripts/generate_graphs.py        # Graph generation from C++-exported data
-├── main.cpp                          # Unified 31-method menu
-├── Makefile
-├── libNC_lib.a
-└── NC_lib.so
+Many real-world problems have no neat formula. Engineers and scientists use **numerical methods**: step-by-step procedures that get closer and closer to the right answer.
+
+**ISSC_NC** is a collection of these methods, written from scratch in C++17 with no external maths libraries. You can use it in three ways:
+
+1.  **As a program**: pick an option from a menu and type your numbers.
+2.  **As a library**: link it into your own C++ project.
+3.  **As study material**: every method is a small, readable class.
+
+---
+
+##  Menu at a glance
+
+| # | Menu | Operations |
+|:-:|---|:-:|
+| 1 | Complex Numbers | 6 |
+| 2 | Matrix Operations | 18 |
+| 3 | Root Finding | 3 |
+| 4 | Numerical Differentiation | 4 |
+| 5 | Interpolation | 2 |
+| 6 | Numerical Integration | 3 |
+| 7 | Eigenvalue Methods | 2 |
+| 8 | Givens Rotation | 1 |
+| 9 | Exit | |
+
+**39 operations in total.**
+
+---
+
+##  Quick start
+
+Choose the option that fits you.
+
+### Option 1: Run the full project (menu program)
+
+You need **g++** and **make**. On Ubuntu or Debian:
+
+```bash
+sudo apt update
+sudo apt install -y g++ make gnuplot-nox     # gnuplot is optional (for graphs only)
 ```
 
-The legacy module files have not been moved. `Lab-test/` is deliberately separate because it defines a different global `Lagrange` class. Do not link multiple global `Lagrange` implementations into the same program.
+Then get the code and run it:
 
-## Architecture
+```bash
+git clone https://github.com/vedant-2506/Numericl_Computing.git
+cd Numericl_Computing
+make run
+```
 
-`NC` uses composition, not multiple inheritance. It owns the existing Matrix workflow, numerical differentiation and integration services, root solvers, Power Method, Jacobi eigenvalue method, and Givens Rotation object. It returns references to existing Matrix service classes and factory-creates the two Numerical Differentiation interpolation types. Existing class names and algorithms are retained.
+> 💡 Always run the program from the folder that contains `Makefile`. Inputs and outputs use relative folders.
+
+### Option 2: Use only the library (no full project)
+
+Use this if you want to write your own C++ program with the library. You need **g++** (C++17) and a **Linux x86-64** computer (on Windows, use WSL).
+
+**1. Create a folder and download the library files**
+
+Download `libISSC_NC-linux-x86_64.zip` from the [Releases page](https://github.com/vedant-2506/Numericl_Computing/releases). Then unzip it into your folder:
+
+```bash
+mkdir my_project && cd my_project
+unzip ~/Downloads/libISSC_NC-linux-x86_64.zip
+```
+
+Your folder should now contain:
+
+```text
+my_project/
+├── Include/          # All header files (.hpp)
+├── libISSC_NC.a      # Static library
+└── libISSC_NC.so     # Shared library
+```
+
+**2. Write your program**
+
+Create `client.cpp` in the same folder:
 
 ```cpp
-#include "Include/NC.hpp"
+#include "Matrix.hpp"
+#include <iostream>
 
 int main()
 {
-	NC nc;
-	const Complex z = nc.makeComplex(3.0f, 4.0f);
-	const double derivative = nc.differentiation().centralDifference(
-		[](double x) { return x * x; }, 2.0, 1e-5);
-	return z.norm() > 0.0 && derivative > 0.0 ? 0 : 1;
+    Matrix a(2, 2);
+    a(0, 0) = 4; a(0, 1) = 7;
+    a(1, 0) = 2; a(1, 1) = 6;
+
+    std::cout << "det(A) = " << a.determinant() << "\n";
+    return 0;
 }
 ```
 
-## Numerical Methods
-
-All formulas below describe the implemented method. API and file-input limitations are listed in the final column.
-
-| # | Method and purpose | Formula / algorithm | Inputs, output, and use |
-|---|---|---|---|
-| 1 | Bisection; bracket a real root | $m_k=(a_k+b_k)/2$; keep the sign-changing half interval | Current function and scan interval are hardcoded in `Root.cpp`; returns a root and prints iterations. Useful when a continuous function has a bracket. |
-| 2 | Newton-Raphson; fast root refinement | $x_{k+1}=x_k-f(x_k)/f'(x_k)$ | Function, derivative, and initial guess are hardcoded; returns root and prints iterations. Useful near a simple root. |
-| 3 | Fixed Point; solve $x=g(x)$ | $x_{k+1}=g(x_k)$ | Iteration mapping and initial value are hardcoded; returns root and prints iterations. Convergence depends on the mapping near the fixed point. |
-| 4 | Matrix addition | $C_{ij}=A_{ij}+B_{ij}$ | Equal-size matrices; writes result. Useful for combining linear transformations. |
-| 5 | Matrix subtraction | $C_{ij}=A_{ij}-B_{ij}$ | Equal-size matrices; writes result. Useful for residuals and differences. |
-| 6 | Matrix multiplication | $C_{ij}=\sum_k A_{ik}B_{kj}$ | Requires columns of $A$ equal rows of $B$; writes result. Composes transformations and systems. |
-| 7 | Scalar division | $C_{ij}=A_{ij}/s$ | Matrix and nonzero scalar; writes result. Scales a matrix. |
-| 8 | Transpose | $(A^T)_{ij}=A_{ji}$ | Any matrix; writes transposed matrix. Used in least squares and linear algebra. |
-| 9 | Determinant | Cofactor expansion in the current implementation | Square matrix; writes scalar determinant. Indicates singularity for small matrices; recursive expansion is not intended for large dense matrices. |
-| 10 | Gaussian elimination with partial pivoting | Select largest $|a_{ik}|$ pivot, eliminate below, back-substitute | Augmented square-system input; writes transformed matrix and solution. Pivoting reduces zero/small-pivot failures. |
-| 11 | Gaussian elimination without pivoting | Eliminate below each diagonal pivot, then back-substitute | Augmented square-system input; writes transformed matrix and solution. Requires nonzero pivots. |
-| 12 | Doolittle LU | $A=LU$, $L_{ii}=1$ | Coefficient matrix and RHS files; writes $L$, $U$, and solution. Used for repeated solves with the same $A$. |
-| 13 | Crout LU | $A=LU$, $U_{ii}=1$ | Coefficient matrix and RHS files; writes $L$, $U$, and solution. |
-| 14 | Cholesky | $A=LL^T$ | Symmetric positive-definite coefficient matrix and RHS; writes $L$ and solution. |
-| 15 | Gauss-Jacobi; solve $Ax=b$ iteratively | $x_i^{(k+1)}=(b_i-\sum_{j\ne i}a_{ij}x_j^{(k)})/a_{ii}$ | Matrix, RHS, iteration limit, tolerance; writes iteration log and solution. Convergence is favored by diagonal dominance. |
-| 16 | Gauss-Seidel; sequential linear-system iteration | $x_i^{(k+1)}=(b_i-\sum_{j<i}a_{ij}x_j^{(k+1)}-\sum_{j>i}a_{ij}x_j^{(k)})/a_{ii}$ | Matrix, RHS, iteration limit, tolerance; writes iteration log and solution. |
-| 17 | Gershgorin Circle Theorem; bound eigenvalues | Center $a_{ii}$, radius $R_i=\sum_{j\ne i}|a_{ij}|$ | Square matrix file; writes centers/radii and interval bounds. The root graph shows the discs in the complex plane. |
-| 18 | Lagrange interpolation; interpolate supplied nodes | $P(x)=\sum_i y_i\prod_{j\ne i}(x-x_j)/(x_i-x_j)$ | Matrix-module file contains point count then $(x,y)$ pairs; returns query value and detailed basis output. |
-| 19 | Least squares; fit polynomial coefficients | $c=\arg\min_c\|Xc-y\|_2^2$; current implementation solves normal equations | Point-count and $(x,y)$ pairs, degree, query; writes coefficients and fit statistics. Normal equations can be ill-conditioned. |
-| 20 | Least-squares parabola; quadratic fit | $y=a+bx+cx^2$ | Point data and degree (use degree 2); writes coefficients, residuals, RMSE. |
-| 21 | Forward difference; estimate first derivative | $f'(x)\approx(f(x+h)-f(x))/h$ | Built-in benchmark functions and selected evaluation point; reports errors over configured step sizes. First-order truncation. |
-| 22 | Backward difference; estimate first derivative | $f'(x)\approx(f(x)-f(x-h))/h$ | Built-in benchmarks and evaluation point; first-order truncation. |
-| 23 | Central difference; estimate first derivative | $f'(x)\approx(f(x+h)-f(x-h))/(2h)$ | Built-in benchmarks and evaluation point; second-order truncation. |
-| 24 | Richardson extrapolation; cancel leading central-difference error | $R(h)=(4D(h/2)-D(h))/3$ | Built-in benchmarks and evaluation point; writes error tables and accuracy graph. |
-| 25 | Newton interpolation; interpolate using divided differences | $P(x)=\sum_k f[x_0,\ldots,x_k]\prod_{j<k}(x-x_j)$ | Interactive point list and queries; writes divided-difference table and graph. |
-| 26 | Composite trapezoidal integration | $I\approx h(\frac{f_0+f_n}{2}+\sum_{i=1}^{n-1}f_i)$ | Current benchmark integrands and interval counts; writes estimates and error table. |
-| 27 | Composite Simpson 1/3 integration | $I\approx\frac h3(f_0+f_n+4\sum f_{odd}+2\sum f_{even})$ | Requires a positive even interval count; writes estimates, errors, and graph. |
-| 28 | Composite Simpson 3/8 integration | $I\approx\frac{3h}{8}(f_0+f_n+3\sum_{3\nmid i}f_i+2\sum_{3\mid i}f_i)$ | Requires a positive interval count divisible by 3; writes estimates, errors, and graph. |
-| 29 | Power Method; dominant eigenpair | $y_{k+1}=Ax_k$, $x_{k+1}=y_{k+1}/\|y_{k+1}\|_2$; eigenvalue via Rayleigh quotient | Raw square matrix in `Input/`; writes eigenpair, iteration data, and convergence graph. Current stopping test is eigenvalue change. |
-| 30 | Jacobi eigenvalue rotations; diagonalize symmetric matrix | $A_{k+1}=P_k^T A_kP_k$, accumulate $V_{k+1}=V_kP_k$ | Raw symmetric matrix in `Input/`; writes eigenvalues/eigenvectors and convergence graph. This is not Gauss-Jacobi iteration. |
-| 31 | Givens Rotation; triangularize a general square matrix | $r=\operatorname{hypot}(a,b)$, $c=a/r$, $s=b/r$, $G=\begin{bmatrix}c&s\\-s&c\end{bmatrix}$; apply rotations to obtain $R=Q^TA$ | Accepts a dimension-header matrix or raw rows; writes rotation parameters, intermediate matrices, $R$, and reconstruction error. |
-
-### Distinguishing the Rotation and Jacobi Methods
-
-- **Gauss-Jacobi** iteratively solves a linear system $Ax=b$ using the previous full iterate.
-- **Jacobi Eigenvalue Method** applies plane rotations to a symmetric matrix to obtain eigenvalues and eigenvectors.
-- **Givens Rotation** applies two-row orthogonal rotations to eliminate entries below the diagonal of a general square matrix.
-
-## Input Formats
-
-- Matrix operations: `rows columns`, followed by matrix values.
-- Linear systems: coefficient file `n n` plus $A$ values; RHS file `n 1` plus $b$ values.
-- Matrix Lagrange and Matrix curve fitting: point count followed by one `x y` pair per line.
-- Power/Jacobi: raw numeric matrix rows; Power accepts a square matrix, Jacobi additionally requires symmetry.
-- Givens: either `n n` followed by $n$ rows, or raw square matrix rows. Paths are relative to the selected input root; the menu asks for the path.
-- Root-finding, differentiation, and the integration benchmark routines currently use built-in functions; they do not yet accept arbitrary function-expression files.
-
-## Build and Run
-
-Requirements: g++, C++17, GNU Make, Python 3, NumPy, Matplotlib, and Gnuplot for legacy Matrix plotting side effects.
+**3. Build and run**
 
 ```bash
-make                 # static/shared libraries and both root executables
-make static          # libNC_lib.a
-make shared          # NC_lib.so
-make app              # statically linked root menu: ./nc
-make app-shared       # shared-linked root menu: ./nc_shared
-make test             # link smoke + all 31 method checks through both libraries
-make graphs           # execute C++ data exporter, then Matplotlib PNG generation
+# Static library (the program runs on its own)
+g++ -std=c++17 -IInclude client.cpp -L. -l:libISSC_NC.a -o client
+
+# Or shared library (keep libISSC_NC.so next to the program)
+g++ -std=c++17 -IInclude client.cpp -L. -l:libISSC_NC.so -Wl,-rpath,'$ORIGIN' -o client
+
+./client
 ```
 
-Static client link:
+> 💡 Include only the header you need, such as `Matrix.hpp`. Avoid including `Complex.hpp` twice.
+
+---
+
+## 🖥️ The main file (`main.cpp`)
+
+`main.cpp` is the **menu program**. It shows the menu, reads your choice, and calls the right class from the library. It contains **no maths itself**, so the methods stay in `Src/`.
+
+###  Menu tree
+
+```text
+Main menu (1–9)
+├── 1  Complex Numbers           → 1 Add · 2 Subtract · 3 Multiply · 4 Divide · 5 Conjugate · 6 Norm · 0 Back
+├── 2  Matrix Operations         → 1 to 18 (see the Methods section) · 0 Back
+├── 3  Root Finding              → 1 Bisection · 2 Newton-Raphson · 3 Fixed Point · 0 Back
+├── 4  Numerical Differentiation → 1 Forward · 2 Backward · 3 Central · 4 Richardson · 0 Back
+├── 5  Interpolation             → 1 Lagrange · 2 Newton · 0 Back
+├── 6  Numerical Integration     → 1 Trapezoidal · 2 Simpson 1/3 · 3 Simpson 3/8 · 0 Back
+├── 7  Eigenvalue Methods        → 1 Power method · 2 Jacobi · 0 Back
+├── 8  Givens Rotation           → asks for a matrix file directly
+└── 9  Exit
+```
+
+###  What you see in the terminal
+
+Starting the program shows the main menu:
+
+```text
+=================================================
+       ISSC_NC NUMERICAL COMPUTING LIBRARY
+=================================================
+
+1. Complex Number Operations
+2. Matrix Operations
+3. Root Finding Methods
+4. Numerical Differentiation
+5. Interpolation Methods
+6. Numerical Integration
+7. Eigenvalue Methods
+8. Givens Rotation
+9. Exit
+Enter your choice:
+```
+
+**Example: find the determinant of a matrix.** Type `2` (Matrix), then `6` (Determinant), then the file path:
+
+```text
+Enter your choice: 2
+--- Matrix Operations ---
+...
+Enter your choice: 6
+Enter square matrix file: Input/m1.txt
+Determinant = -2
+[OUTPUT] Result -> Output/result_determinant.txt
+```
+
+Each submenu ends with `0. Back`, which returns to the main menu. Type `9` at the main menu to exit.
+
+###  Output and graphs
+
+| What | Where it is saved | Example |
+|---|---|---|
+| Text results | `Output/` | `Output/result_determinant.txt` contains `Determinant = -2` |
+| Graph images | `Graphs/` | `Graphs/ForwardDifference_Sin.png` |
+
+Some methods print a table in the terminal as well as saving it. Graph images need **gnuplot**. Without it, the calculation still runs, and you only see a warning.
+
+### ➕ Add a new option (copy-paste guide)
+
+To add an option to the **Matrix** menu, make three small changes in `main.cpp`:
+
+```cpp
+// 1) Inside matrixMenu(): add a line to the printed menu
+<< "19. My New Method\n"
+
+// 2) Inside matrixMenu(): allow the new number
+const int choice = readChoice("Enter your choice: ", 0, 19);
+
+// 3) Inside runMatrixOperation(): connect the number to your method
+case 19: return workflow.runMyNewMethod();
+```
+
+Then add `runMyNewMethod()` to the `MatrixUserWorkflow` class in `Include/MatrixUserWorkflow.hpp` and `Src/MatrixUserWorkflow.cpp`. Finally, run `make clean && make` and test the new option.
+
+---
+
+##  Methods
+
+### 1. Complex Numbers (menu 1)
+
+A complex number is written `a + bi`, where `i² = −1`.
+
+| # | Operation | What it does | How it works | Use it when |
+|:-:|---|---|---|---|
+| 1 | Addition | Adds real and imaginary parts | $(a+bi)+(c+di)=(a+c)+(b+d)i$ | Combining two values |
+| 2 | Subtraction | Subtracts real and imaginary parts | $(a+bi)-(c+di)=(a-c)+(b-d)i$ | Finding a difference |
+| 3 | Multiplication | Multiplies two complex numbers | $(ac-bd)+(ad+bc)i$ | Rotating and scaling in the plane |
+| 4 | Division | Divides two complex numbers | Multiply top and bottom by the conjugate of the divisor | Dividing signals or phasors |
+| 5 | Conjugate | Flips the sign of the imaginary part | $\overline{a+bi}=a-bi$ | Needed for division and size |
+| 6 | Norm | Distance from zero | $\sqrt{a^2+b^2}$ | Finding the size of a complex number |
+
+### 2. Matrix Operations (menu 2)
+
+A matrix is a table of numbers.
+
+| # | Operation | What it does | How it works | Use it when |
+|:-:|---|---|---|---|
+| 1 | Addition | Adds two matrices cell by cell | $C_{ij}=A_{ij}+B_{ij}$ | Combining two tables of the same size |
+| 2 | Subtraction | Subtracts two matrices cell by cell | $C_{ij}=A_{ij}-B_{ij}$ | Finding differences or residuals |
+| 3 | Multiplication | Combines rows with columns | $C_{ij}=\sum_k A_{ik}B_{kj}$ | Combining transformations |
+| 4 | Scalar division | Divides every cell by one number | $C_{ij}=A_{ij}/s$ | Scaling a matrix |
+| 5 | Transpose | Swaps rows and columns | $(A^T)_{ij}=A_{ji}$ | Used inside least squares |
+| 6 | Determinant | One number that tells if a matrix can be inverted | Cofactor expansion along the first row | Small square matrices |
+| 7 | Gaussian elimination (pivoting) | Turns a system into a triangle, then solves from the bottom up, swapping rows for safety | Pick the largest pivot, eliminate below, back-substitute | Solving $A\mathbf{x}=\mathbf{b}$. This is the default choice |
+| 8 | Gaussian elimination (no pivoting) | Same as above, without swapping rows | Eliminate below each diagonal element, back-substitute | Comparing with the pivoting version |
+| 9 | LU decomposition (Doolittle) | Splits $A$ into a lower and an upper triangle | $A=LU$, with $L_{ii}=1$ | Solving many systems with the same $A$ |
+| 10 | LU decomposition (Crout) | Same idea, with $U_{ii}=1$ | $A=LU$, with $U_{ii}=1$ | An alternative to Doolittle |
+| 11 | Cholesky | Fast splitting for symmetric positive-definite matrices | $A=LL^T$ | Symmetric positive-definite systems |
+| 12 | Matrix properties and inverse | Checks what kind of matrix you have and computes the inverse | Checks square, symmetric, diagonal, and diagonally dominant; inverse by Gauss-Jordan | A quick health check before choosing a solver |
+| 13 | Gauss-Jacobi | Improves all unknowns at once, step by step | $x_i^{(k+1)}=\dfrac{b_i-\sum_{j\ne i}a_{ij}x_j^{(k)}}{a_{ii}}$ | Iterative solving of large systems |
+| 14 | Gauss-Seidel | Like Gauss-Jacobi, but uses new values as soon as they appear | Same as Jacobi, but uses the newest $x_j$ values | Usually faster than Gauss-Jacobi |
+| 15 | Gerschgorin circles | Draws circles that must contain every eigenvalue | Centre $a_{ii}$, radius $R_i=\sum_{j\ne i}\lvert a_{ij}\rvert$ | A quick bound on eigenvalues |
+| 16 | Lagrange interpolation | Finds the polynomial that passes through all data points | $P(x)=\sum_i y_i\prod_{j\ne i}\dfrac{x-x_j}{x_i-x_j}$ | Estimating values between known points |
+| 17 | Least squares | Finds the polynomial closest on average to noisy points | Solves $X^TXc=X^Ty$ | Fitting a trend to measurements |
+| 18 | Least-squares parabola | Least squares with a residual table, error, and a plotted curve | $y=a_0+a_1x+a_2x^2+\dots$ | Fitting a curve and checking the error |
+
+### 3. Root Finding (menu 3)
+
+These methods find $x$ where $f(x)=0$.
+
+| # | Method | What it does | How it works | Use it when |
+|:-:|---|---|---|---|
+| 1 | Bisection | Cuts an interval in half, keeping the half where the sign changes | $m=(a+b)/2$, then keep the half that still contains a root | Slow but always safe |
+| 2 | Newton-Raphson | Follows the tangent line down to the x-axis | $x_{k+1}=x_k-\dfrac{f(x_k)}{f'(x_k)}$ | Very fast when the guess is close |
+| 3 | Fixed-point iteration | Rewrites $f(x)=0$ as $x=g(x)$ and keeps applying $g$ | $x_{k+1}=g(x_k)$ | When $g$ is a good rewriting of the equation |
+
+### 4. Numerical Differentiation (menu 4)
+
+These methods estimate the slope $f'(x)$ using only function values.
+
+| # | Method | What it does | How it works | Accuracy |
+|:-:|---|---|---|---|
+| 1 | Forward difference | Slope from $x$ to $x+h$ | $\dfrac{f(x+h)-f(x)}{h}$ | First order |
+| 2 | Backward difference | Slope from $x-h$ to $x$ | $\dfrac{f(x)-f(x-h)}{h}$ | First order |
+| 3 | Central difference | Slope using both sides | $\dfrac{f(x+h)-f(x-h)}{2h}$ | Second order |
+| 4 | Richardson extrapolation | Combines two central differences to cancel the main error | $R(h)=\dfrac{4D(h/2)-D(h)}{3}$ | Higher accuracy |
+
+### 5. Interpolation (menu 5)
+
+| # | Method | What it does | How it works | Use it when |
+|:-:|---|---|---|---|
+| 1 | Lagrange interpolation | Builds one polynomial through all points | $P(x)=\sum_i y_i L_i(x)$ | You want the polynomial shown step by step |
+| 2 | Newton interpolation | Builds the same polynomial with a divided-difference table | $P(x)=\sum_k f[x_0,\dots,x_k]\prod_{j<k}(x-x_j)$ | You may add new points later |
+
+### 6. Numerical Integration (menu 6)
+
+These methods estimate the area $\int_a^b f(x)\,dx$ by adding up simple shapes.
+
+| # | Method | What it does | How it works | Accuracy | Rule |
+|:-:|---|---|---|---|---|
+| 1 | Trapezoidal rule | Uses strips with slanted tops | $I\approx h\left[\frac{f_0+f_n}{2}+\sum_{i=1}^{n-1}f_i\right]$ | $O(h^2)$ | Any $n$ |
+| 2 | Simpson's 1/3 rule | Fits a parabola over every pair of strips | $I\approx\frac{h}{3}\left[f_0+f_n+4\sum f_{odd}+2\sum f_{even}\right]$ | $O(h^4)$ | $n$ must be even |
+| 3 | Simpson's 3/8 rule | Fits a cubic over every three strips | $I\approx\frac{3h}{8}\left[f_0+f_n+3\sum_{3\nmid i}f_i+2\sum_{3\mid i}f_i\right]$ | $O(h^4)$ | $n$ must be divisible by 3 |
+
+### 7. Eigenvalue Methods (menu 7)
+
+Eigenvalues describe the natural scaling directions of a matrix. They appear in vibrations, stability, and principal components.
+
+| # | Method | What it does | How it works | Use it when |
+|:-:|---|---|---|---|
+| 1 | Power method | Finds the **largest** eigenvalue and its eigenvector | $y_{k+1}=Ax_k$, then normalise | You only need the dominant eigenvalue |
+| 2 | Jacobi eigenvalue method | Rotates a **symmetric** matrix until it is diagonal | $A_{k+1}=P_k^TA_kP_k$ | You need all eigenvalues and eigenvectors |
+
+### 8. Givens Rotation (menu 8)
+
+| # | Method | What it does | How it works | Use it when |
+|:-:|---|---|---|---|
+| 1 | Givens rotation | Makes all entries below the diagonal zero, one at a time, using small rotations | $c=\dfrac{a}{r}$, $s=\dfrac{b}{r}$, $r=\sqrt{a^2+b^2}$ | Building a triangular matrix. It is the basis of QR methods |
+
+---
+
+##  Which "Jacobi" is which?
+
+- **Gauss-Jacobi** (matrix menu, #13) **solves** $A\mathbf{x}=\mathbf{b}$ iteratively.
+- **Jacobi eigenvalue method** (menu 7) **finds eigenvalues** of a symmetric matrix.
+
+They have the same name but solve different problems.
+
+---
+
+##  Input files
+
+| Used by | What the file looks like |
+|---|---|
+| Matrix operations | First line `rows columns`, then the numbers |
+| Linear systems | Coefficient file `n n` + the matrix, and a vector file `n 1` + the values |
+| Lagrange and least squares | First line the number of points, then one `x y` pair per line |
+| Power and Jacobi (menu 7) | Only the numbers, one row per line. Jacobi needs a symmetric matrix |
+| Givens rotation (menu 8) | `n n` header and rows, or only the rows |
+
+Interpolation, differentiation, and integration take their input from the menu, or use built-in test functions.
+
+---
+
+##  Use it as a library
+
+| File | Type | How it works |
+|---|---|---|
+| `libISSC_NC.a` | Static | Copied into your program at build time. The program runs on its own. |
+| `libISSC_NC.so` | Shared | Loaded when the program starts. Keep the file next to your program. |
+
+**A small example** (`client.cpp`, placed in the project folder):
+
+```cpp
+#include "Matrix.hpp"
+#include <iostream>
+
+int main()
+{
+    Matrix a(2, 2);
+    a(0, 0) = 4; a(0, 1) = 7;
+    a(1, 0) = 2; a(1, 1) = 6;
+
+    std::cout << "det(A) = " << a.determinant() << "\n";
+    return 0;
+}
+```
+
+**Build it** (run from the project folder):
 
 ```bash
-g++ -std=c++17 -I. client.cpp -L. -lNC_lib -o client
+# Static library
+g++ -std=c++17 -IInclude client.cpp -L. -l:libISSC_NC.a -o client
+
+# Shared library (Linux)
+g++ -std=c++17 -IInclude client.cpp -L. -l:libISSC_NC.so -Wl,-rpath,'$ORIGIN' -o client
+
+./client
 ```
 
-Shared client link:
+> 💡 Include only the header you need, such as `Matrix.hpp`. Avoid including `Complex.hpp` twice.
+
+<details>
+<summary><b>🔧 Rebuild the libraries from source (optional)</b></summary>
+
+Run these from the project folder:
 
 ```bash
-g++ -std=c++17 -I. client.cpp -L. -l:NC_lib.so -Wl,-rpath,'$ORIGIN' -o client
+# Static library
+mkdir -p build/static
+for f in Src/*.cpp; do
+  g++ -std=c++17 -O2 -IInclude -c "$f" -o "build/static/$(basename "${f%.cpp}").o"
+done
+ar rcs libISSC_NC.a build/static/*.o
+
+# Shared library
+mkdir -p build/shared
+for f in Src/*.cpp; do
+  g++ -std=c++17 -O2 -fPIC -IInclude -c "$f" -o "build/shared/$(basename "${f%.cpp}").o"
+done
+g++ -shared -o libISSC_NC.so build/shared/*.o
 ```
 
-The root `main.cpp` exposes the menu; the module-specific mains remain available in their original folders. Most legacy Matrix workflows prompt for input file paths. Power/Jacobi and Givens prompt for paths under root `Input/`.
+</details>
 
-## Outputs and Graphs
+---
 
-- Full per-method static report: `Output/Test_Reports/static_library_test.txt`
-- Full per-method shared report: `Output/Test_Reports/shared_library_test.txt`
-- Complete report: `Output/Test_Reports/complete_test_report.txt`
-- Per-method summaries: `Output/<module>/`
-- Legacy algorithm outputs and intermediate files: root `Output/` and original module `Output/` folders
-- Exported graph source data: `Output/Graph_Data/`
-- PNG graphs: `Graph/Root_Finding/`, `Graph/Interpolation/`, `Graph/Numerical_Differentiation/`, `Graph/Numerical_Integration/`, `Graph/Eigenvalue_Methods/`, and `Graph/Matrix_Methods/`
+##  Project layout
 
-Current graph generation includes root estimates and convergence, Lagrange/Newton interpolation, least-squares line and parabola, difference-method comparison, Richardson error, all three integration rules, Power and Jacobi convergence, Gershgorin discs, and the original/final Givens matrices.
+```text
+Numericl_Computing/
+├── Include/          # Header files (.hpp): what you #include
+├── Src/              # Source files (.cpp): how each method works
+├── Input/            # Sample input files
+├── Output/           # Saved results
+├── Graphs/           # Saved graph images
+├── main.cpp          # The interactive menu program
+├── Makefile          # Build commands
+├── libISSC_NC.a      # Static library
+└── libISSC_NC.so     # Shared library
+```
 
-## Verification Results
+---
 
-Verified in this workspace: both libraries build; static and shared root executables start and exit; static/shared link smoke passes; all 31 method tests pass under each link mode; five invalid-input checks pass; 14 graph PNGs were generated and representative graphs visually checked. The exact numerical values and error thresholds are recorded in the test reports.
+## 👤 Author
 
-## Limitations
+**Vedant Divate**: MSc Scientific Computing student, SCMS
 
-- Root-finding formulas, derivative/mapping, and initial guesses remain hardcoded in the existing classes.
-- Differentiation and quadrature workflows use built-in benchmark functions rather than arbitrary input-function files.
-- Several Matrix routines retain fixed output names and Gnuplot side effects for backward compatibility.
-- LU/Cholesky solution files use limited display precision; tests account for serialized precision when checking identities/residuals.
-- Power Method stopping currently uses consecutive eigenvalue change and does not require the normalized residual to be below the same tolerance.
-- The Lab-test weather example extrapolates outside its 23-point sample range and is ill-conditioned; see its existing output and README before interpreting that result.
+🔗 GitHub: [github.com/vedant-2506](https://github.com/vedant-2506)
 
-## Future Work
 
-Add configurable root function/derivative input, arbitrary function input for differentiation/integration, stronger singular-pivot checks in LU routines, higher-precision machine-readable result APIs, and platform-independent plotting/output configuration.
+---
+

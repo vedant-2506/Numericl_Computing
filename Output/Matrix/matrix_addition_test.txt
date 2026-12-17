@@ -1,2 +1,0 @@
-Method: 4 Matrix Addition
-PASS 4 Matrix Addition | expected: C=A+B with exact integer fixture | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000

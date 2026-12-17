@@ -1,0 +1,19 @@
+# Build directories and temporary compiler files
+/build/
+/*.o
+*.d
+*.out
+
+# Generated executables
+/ISSC_NC
+/Complex/comp
+/Matrix/matrix
+/RootFinding/root
+/Numerical_Differentiation/a.out
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

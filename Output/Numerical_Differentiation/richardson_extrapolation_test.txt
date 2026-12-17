@@ -1,2 +1,0 @@
-Method: 24 Richardson Extrapolation
-PASS 24 Richardson Extrapolation | expected: quadratic benchmark derivative equals 4 | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000

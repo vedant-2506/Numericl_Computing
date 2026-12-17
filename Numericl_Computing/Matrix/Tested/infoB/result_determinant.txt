@@ -1,1 +1,0 @@
-Determinant = -1.66826

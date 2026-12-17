@@ -1,2 +1,0 @@
-Method: 20 Least Squares Parabola
-PASS 20 Least Squares Parabola | expected: degree-2 coefficients [1,1,1] | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000

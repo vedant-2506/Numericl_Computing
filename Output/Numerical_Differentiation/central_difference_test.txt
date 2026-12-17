@@ -1,2 +1,0 @@
-Method: 23 Central Difference
-PASS 23 Central Difference | expected: f'(2)=4 for f=x^2 | actual: 4.000000 | absolute error: 0.000000 | tolerance: 0.000000

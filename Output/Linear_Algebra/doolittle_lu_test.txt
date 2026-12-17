@@ -1,2 +1,0 @@
-Method: 12 Doolittle LU
-PASS 12 Doolittle LU | expected: A=LU and Ax=b residual (serialized factor precision) | actual: 0.000004 | absolute error: 0.000004 | tolerance: 0.000010

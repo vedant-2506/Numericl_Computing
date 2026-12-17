@@ -1,2 +1,0 @@
-Method: 1 Bisection
-PASS 1 Bisection | expected: negative root -sqrt(3/4) | actual: -0.866113 | absolute error: 0.000088 | tolerance: 0.000200

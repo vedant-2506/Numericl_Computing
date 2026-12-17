@@ -1,4 +1,0 @@
-Crout LU Decomposition — Solution Vector
-x1 = 1.00000 ≈ 1
-x2 = 2.00000 ≈ 2
-x3 = -1.00000 ≈ -1
