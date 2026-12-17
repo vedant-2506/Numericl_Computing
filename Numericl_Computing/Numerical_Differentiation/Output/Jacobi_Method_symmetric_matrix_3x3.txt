@@ -1,0 +1,44 @@
+Jacobi Method Results
+Input matrix file: symmetric_matrix_3x3.txt
+Matrix dimensions: 3 x 3
+Tolerance: 1.000000000000e-06
+Maximum iteration limit: 10000
+Stopping condition: maximum absolute off-diagonal element < tolerance
+Rotation: A_new = P^T A P; eigenvectors: V_new = V P
+Status: Converged: maximum off-diagonal element is below tolerance.
+
+Iteration   Maximum Off-Diagonal Element  Maximum Eigenvalue Change         Frobenius Off-Diagonal Norm
+--------------------------------------------------------------------------------------------------------------
+1           1.000000000000e+00            N/A                               2.000000000000e+00
+2           8.506508083520e-01            6.180339887499e-01                1.414213562373e+00
+3           5.040586895670e-01            2.521147391160e-01                7.434960689204e-01
+4           1.307679844714e-01            2.784340256305e-01                2.112725241105e-01
+5           7.210888318653e-02            7.711644483195e-03                1.021545296039e-01
+6           4.251451765728e-03            1.524865592798e-03                6.013804932675e-03
+7           8.990363589232e-05            1.525589867613e-05                1.271437597671e-04
+8           3.226099775381e-07            3.629914147041e-09                4.562394059632e-07
+
+Eigenvalue estimates by iteration (sorted for reporting):
+Iteration   lambda_1            lambda_2            lambda_3            
+------------------------------------------------------------------------
+1           2.000000000000e+00  3.000000000000e+00  4.000000000000e+00  
+2           2.000000000000e+00  2.381966011250e+00  4.618033988750e+00  
+3           1.747885260884e+00  2.381966011250e+00  4.870148727866e+00  
+4           1.469451235254e+00  2.660400036881e+00  4.870148727866e+00  
+5           1.469451235254e+00  2.652688392397e+00  4.877860372349e+00  
+6           1.467926369661e+00  2.652688392397e+00  4.879385237942e+00  
+7           1.467911113762e+00  2.652703648296e+00  4.879385237942e+00  
+8           1.467911113762e+00  2.652703644666e+00  4.879385241572e+00  
+
+Final eigenvalues:
+  lambda_1 = 1.467911113762e+00
+  lambda_2 = 2.652703644666e+00
+  lambda_3 = 4.879385241572e+00
+Corresponding normalized eigenvectors (columns):
+  lambda_1: [4.490987052914e-01, -2.931284563175e-01, -8.440296564709e-01]
+  lambda_2: [-2.931284138622e-01, 8.440296287492e-01, -4.490987851020e-01]
+  lambda_3: [8.440296712155e-01, 4.490987573913e-01, 2.931283340406e-01]
+Final maximum off-diagonal element: 3.226099775381e-07
+Final maximum eigenvalue change: 3.629914147041e-09
+Final Frobenius off-diagonal norm: 4.562394059632e-07
+Iterations performed: 8
