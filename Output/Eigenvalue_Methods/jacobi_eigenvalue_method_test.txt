@@ -1,0 +1,2 @@
+Method: 30 Jacobi Eigenvalue Method
+PASS 30 Jacobi Eigenvalue Method | expected: known symmetric eigenpairs satisfy Av=lambda*v | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000

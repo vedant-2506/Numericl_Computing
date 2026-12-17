@@ -1,0 +1,2 @@
+Method: 19 Least Squares
+PASS 19 Least Squares | expected: degree-2 coefficients [1,1,1] | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000

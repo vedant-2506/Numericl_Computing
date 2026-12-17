@@ -1,0 +1,2 @@
+Method: 22 Backward Difference
+PASS 22 Backward Difference | expected: f'(2) approximately 3.999 at h=0.001 | actual: 3.999000 | absolute error: 0.000000 | tolerance: 0.000000

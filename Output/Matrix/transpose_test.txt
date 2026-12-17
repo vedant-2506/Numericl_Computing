@@ -1,0 +1,2 @@
+Method: 8 Transpose
+PASS 8 Transpose | expected: A^T with exact integer fixture | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000

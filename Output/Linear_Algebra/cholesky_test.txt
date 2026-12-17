@@ -1,0 +1,2 @@
+Method: 14 Cholesky
+PASS 14 Cholesky | expected: A=LL^T and Ax=b residual (serialized factor precision) | actual: 0.000006 | absolute error: 0.000006 | tolerance: 0.000010

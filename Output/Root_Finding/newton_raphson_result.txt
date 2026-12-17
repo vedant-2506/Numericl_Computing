@@ -1,0 +1,11 @@
+Method: Newton-Raphson
+Expected root: 0.8660254037844386
+Iteration history:
+
+Newton-Raphson Method Table
+Iter             x0             x1 
+--------------------------------------------
+1	 |         1	 |  0.888889
+2	 |  0.888889	 |  0.866878
+3	 |  0.866878	 |  0.866027
+4	 |  0.866027	 |  0.866025

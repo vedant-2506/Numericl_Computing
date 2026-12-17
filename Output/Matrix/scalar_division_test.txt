@@ -1,0 +1,2 @@
+Method: 7 Scalar Division
+PASS 7 Scalar Division | expected: A/2 with exact integer fixture | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000

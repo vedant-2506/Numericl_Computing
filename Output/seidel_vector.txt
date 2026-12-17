@@ -1,0 +1,4 @@
+Gauss-Seidel converged in 13 iterations (error = 3.09497e-11)
+x1 = 1.00000 ≈ 1
+x2 = 2.00000 ≈ 2
+x3 = -1.00000 ≈ -1

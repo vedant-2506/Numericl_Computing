@@ -1,0 +1,2 @@
+Method: 21 Forward Difference
+PASS 21 Forward Difference | expected: f'(2) approximately 4.001 at h=0.001 | actual: 4.001000 | absolute error: 0.000000 | tolerance: 0.000000

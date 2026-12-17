@@ -1,0 +1,2 @@
+Method: 10 Gaussian Elimination with Pivoting
+PASS 10 Gaussian Elimination with Pivoting | expected: Ax=b residual for x=[1,2,-1] | actual: 0.000000 | absolute error: 0.000000 | tolerance: 0.000000
